@@ -1,0 +1,40 @@
+name: Build Wetter-Live APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract Android project
+        run: |
+          unzip -q WETTER-LIVE-CISTI-PROJEKT.zip -d project
+
+      - name: Build APK
+        working-directory: project/Wetter-Live-main
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wetter-Live-APK
+          path: project/Wetter-Live-main/app/build/outputs/apk/debug/*.apk
